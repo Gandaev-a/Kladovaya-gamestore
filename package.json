@@ -1,0 +1,13 @@
+{
+  "name": "kladovaya-gamestore",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Пять зимних аркад для «Кладовой»",
+  "engines": { "node": ">=22.8" },
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node --test --test-isolation=none tests/*.test.cjs",
+    "test:browser": "node build.cjs && node tests/browser.cjs"
+  },
+  "devDependencies": { "playwright": "^1.55.1" }
+}

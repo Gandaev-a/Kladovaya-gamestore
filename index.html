@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111539">
+  <title>Игротека · кладовая</title>
+  <link rel="icon" href="app/kladovaya-icon.png">
+  <link rel="apple-touch-icon" href="app/kladovaya-icon.png">
+  <link rel="stylesheet" href="app/style.css">
+</head>
+<body>
+  <div id="landscape" aria-hidden="true"><canvas id="city"></canvas><canvas id="snow"></canvas></div>
+  <div id="lobby">
+    <header>
+      <button id="logo" aria-label="На главную"><img src="app/kladovaya.svg" alt="кладовая"></button>
+      <button class="counter" id="money"><span data-pic="gem"></span><b></b></button>
+      <button class="counter" id="plays"><span data-pic="ticket"></span><b></b></button>
+      <button class="sound square" aria-label="Звук"></button>
+    </header>
+    <main>
+      <section id="homePage">
+        <h1 id="gameTitle" aria-label="Игротека"></h1>
+        <div id="cards"></div>
+      </section>
+      <section id="mapPage" hidden>
+        <h1>Карта Казани</h1>
+        <button id="mapInfo"></button>
+        <div id="map"><canvas id="town" aria-hidden="true"></canvas><div id="places"></div></div>
+      </section>
+      <section id="storePage" hidden>
+        <h1>Магазин наград</h1>
+        <div id="tabs"><button id="offers">Витрина</button><button id="owned">Мои награды</button></div>
+        <p class="notice">Демо-магазин. Подарки тестовые и не действуют в заказах.</p>
+        <div id="shelf"></div>
+      </section>
+    </main>
+    <nav aria-label="Игротека">
+      <button data-tab="home"><span data-pic="pad"></span>Игры</button>
+      <button data-tab="map"><span data-pic="map"></span>Карта</button>
+      <button data-tab="store"><span data-pic="gift"></span>Магазин</button>
+    </nav>
+  </div>
+  <section id="session" hidden>
+    <div id="status">
+      <div id="progress"></div>
+      <strong id="points"></strong>
+      <button class="sound square" aria-label="Звук"></button>
+      <button id="pause" class="square" aria-label="Пауза"><span data-pic="pause"></span></button>
+    </div>
+    <canvas id="scene" tabindex="0"></canvas>
+    <div id="playHint"></div>
+    <div id="steering" hidden>
+      <button aria-label="Влево" data-turn="-1">◀</button><strong id="speed"></strong><button aria-label="Вправо" data-turn="1">▶</button>
+    </div>
+  </section>
+  <dialog id="dialog" aria-labelledby="modalName">
+    <div id="contents"></div>
+  </dialog>
+  <script src="app/art.js"></script>
+  <script src="app/kazan.js"></script>
+  <script src="app/street.js"></script>
+  <script src="app/vehicles.js"></script>
+  <script src="app/scene.js"></script>
+  <script src="app/type.js"></script>
+  <script src="app/model.js"></script>
+  <script src="app/pictures.js"></script>
+  <script src="app/race.js"></script>
+  <script src="app/rounds.js"></script>
+  <script src="app/playfield.js"></script>
+  <script src="app/hub.js"></script>
+  <script src="app/controller.js"></script>
+</body>
+</html>
