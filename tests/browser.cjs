@@ -28,6 +28,22 @@ async function mobileFlow(browser){
     await page.touchscreen.tap(b.x+x/192*b.width,b.y+y/240*b.height);
   };
   assert.equal(await page.locator('.tile').count(),5);
+  // A first practice run must not create a record in the picker.
+  const picker=page.getByRole('button',{name:'Сборщик',exact:true});
+  async function pickProduct(){
+    const n=await page.evaluate(()=>current.state.grid.indexOf(current.state.order[0].fruit));
+    await at(36+n%3*60,90+Math.floor(n/3)*57);
+  }
+  await picker.tap();await tap('dialog .secondary');
+  await pickProduct();
+  await page.waitForFunction(()=>points()===1);
+  await tap('#pause');await tap('dialog .secondary');
+  assert.equal(await page.locator('#modalName').textContent(),'Результат');
+  assert.equal((await val()).best.pick,undefined);
+  await tap('dialog .secondary');
+  await page.reload();
+  assert.equal(await picker.locator('.record').textContent(),'—');
+  assert.equal((await val()).attempts,5);
   await tap('#plays');await tap('dialog .primary');
   await tap('header .sound');
   assert.equal((await val()).muted,true);
@@ -41,10 +57,7 @@ async function mobileFlow(browser){
     assert.equal(await page.evaluate(()=>current.game.id),id);
     switch(id){
       case 'catch':await at(147,67);break;
-      case 'pick':{
-        const n=await page.evaluate(()=>current.state.grid.indexOf(current.state.order[0].fruit));
-        await at(36+n%3*60,90+Math.floor(n/3)*57);break;
-      }
+      case 'pick':await pickProduct();break;
       case 'cat':{
         await page.waitForFunction(()=>current.state.cat>=0);
         const n=await page.evaluate(()=>current.state.cat);
@@ -71,8 +84,17 @@ async function mobileFlow(browser){
   assert.ok(done.diamonds>=306);assert.equal(done.attempts,0);
   await page.locator('.pin').nth(1).tap();
   assert.equal(await page.locator('dialog .primary').textContent(),'Бесплатная тренировка');
-  await tap('dialog .primary');await tap('#pause');await tap('dialog .secondary');await tap('dialog .secondary');
+  // With no tickets left the primary button starts practice. Even beating
+  // the existing prize score must not announce or save a record.
+  assert.equal(done.best.pick,1);
+  await tap('dialog .primary');
+  await pickProduct();await pickProduct();
+  await page.waitForFunction(()=>points()===2);
+  await tap('#pause');await tap('dialog .secondary');
+  assert.equal(await page.locator('#modalName').textContent(),'Результат');
+  await tap('dialog .secondary');
   assert.equal((await val()).diamonds,done.diamonds);
+  assert.equal((await val()).best.pick,1);
   await tap('[data-tab=store]');
   const reward=i=>page.locator('.reward').nth(i).tap();
   await reward(3);assert.ok((await page.locator('dialog').textContent()).includes('Не хватает'));
@@ -81,7 +103,9 @@ async function mobileFlow(browser){
   assert.equal((await val()).diamonds,done.diamonds);
   await reward(0);await tap('dialog .primary');await tap('dialog .primary');
   assert.equal((await val()).diamonds,done.diamonds-100);
-  await page.reload();await tap('[data-tab=store]');await tap('#owned');
+  await page.reload();
+  assert.equal(await picker.locator('.record').textContent(),'1');
+  await tap('[data-tab=store]');await tap('#owned');
   assert.equal((await val()).gifts.length,1);assert.equal((await val()).attempts,0);
   assert.match(await page.locator('#shelf').textContent(),/DEMO-0001/);
   assert.equal((await val()).muted,true);

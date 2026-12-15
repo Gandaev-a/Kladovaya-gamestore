@@ -61,13 +61,46 @@ test('No balance overdraft or replay after a second tab starts another round',()
   assert.equal(a.data.diamonds,50);
 });
 
-test('Practice does not mark the map. A zero score does not earn anything.',()=>{
-  const w=new Wallet();
-  w.finish(w.start('cat',false),20);w.finish(w.start('cat',true),0);
-  assert.equal(w.data.attempts,4);
-  assert.equal(w.data.diamonds,250);
-  assert.equal(w.data.visits.length,0);
-  assert.equal(w.data.best.cat,20);
+test('Only prize runs can set or improve records in every game',()=>{
+  for(const {id} of games){
+    const storage=memory(),w=new Wallet(storage);
+    const training=w.start(id,false);
+    const result=w.finish(training,20);
+    assert.equal(result.record,false,id);
+    assert.equal(result.earned,0);
+    assert.equal(result.bonus,0);
+    assert.equal(w.finish(training,21),null);
+    assert.equal(new Wallet(storage).data.best[id],undefined);
+    assert.equal(w.data.attempts,5);
+    assert.equal(w.data.diamonds,250);
+    assert.equal(w.data.visits.length,0);
+
+    assert.equal(w.finish(w.start(id,true),0).record,false);
+    assert.equal(w.data.best[id],undefined);
+    assert.equal(w.finish(w.start(id,true),5).record,true);
+    assert.equal(w.finish(w.start(id,false),40).record,false);
+    assert.equal(new Wallet(storage).data.best[id],5);
+    assert.equal(w.finish(w.start(id,true),5).record,false);
+    assert.equal(w.finish(w.start(id,true),6).record,true);
+    assert.equal(new Wallet(storage).data.best[id],6);
+  }
+});
+
+test('Upgrading an old save removes only scores known to be from practice',()=>{
+  const storage=memory(),w=new Wallet(storage);
+  w.buy(0);
+  w.finish(w.start('cat',true),12);
+  const old=JSON.parse(storage.getItem(w.key));
+  old.best.pick=88; // Practice was previously counted without a prize visit.
+  storage.setItem(w.key,JSON.stringify(old));
+  const loaded=new Wallet(storage);
+  assert.equal(loaded.data.best.pick,undefined);
+  assert.equal(loaded.finish(loaded.start('pick',true),1).record,true);
+  assert.equal(new Wallet(storage).data.best.pick,1);
+  assert.equal(loaded.data.best.cat,12);
+  assert.equal(loaded.data.attempts,3);
+  assert.equal(loaded.data.diamonds,175);
+  assert.equal(loaded.data.gifts.length,1);
 });
 
 test('Catch all four chutes, skip spoiled fruit, score a golden fruit, lose three lives',()=>{

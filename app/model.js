@@ -45,11 +45,23 @@ class Wallet {
     this.data=data||this.data||{
       diamonds:250, attempts:dailyPlays, date:this.clock(), best:{}, visits:[], gifts:[], muted:false, active:null
     };
-    if(this.data.date!==this.clock()){
-      this.data.date=this.clock();
-      this.data.attempts=dailyPlays;
-      this.save();
+    const d=this.data;
+    let changed=false;
+    // In v1 every positive prize score also marked the map. A score without
+    // a visit must be from training. Keep mixed histories to avoid data loss.
+    for(const id of Object.keys(d.best)){
+      if(!d.visits.includes(id)){
+        delete d.best[id];
+        changed=true;
+      }
     }
+    const today=this.clock();
+    if(d.date!==today){
+      d.date=today;
+      d.attempts=dailyPlays;
+      changed=true;
+    }
+    if(changed)this.save();
   }
   save(){
     try{this.store.setItem(this.key,JSON.stringify(this.data))}catch{}
@@ -68,18 +80,22 @@ class Wallet {
     const d=this.data;
     if(!run||d.active!==run.key)return null;
     d.active=null;
+    if(!run.paid||score<=0){
+      this.save();
+      return {earned:0,bonus:0,record:false};
+    }
     const g=games.find(x=>x.id===run.id);
-    const old=d.best[g.id]||0;
-    d.best[g.id]=Math.max(old,score);
-    const earned=run.paid?Math.min(50,Math.floor(score*g.rate)):0;
+    const record=score>(d.best[g.id]||0);
+    if(record)d.best[g.id]=score;
+    const earned=Math.min(50,Math.floor(score*g.rate));
     let bonus=0;
-    if(run.paid&&score>0&&!d.visits.includes(g.id)){
+    if(!d.visits.includes(g.id)){
       d.visits.push(g.id);
       if(d.visits.length===games.length)bonus=mapBonus;
     }
     d.diamonds+=earned+bonus;
     this.save();
-    return {earned,bonus,record:score>old};
+    return {earned,bonus,record};
   }
   buy(index){
     this.reload();

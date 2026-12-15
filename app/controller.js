@@ -93,7 +93,7 @@ function finishGame(){
   else if(run.paid){
     details.push(withCost('Заработано',result.earned));
     if(result.bonus)details.push(withCost('Карта пройдена!',result.bonus));
-  }else details.push(element('p','','Тренировка завершена. Баланс и попытки не изменились.'));
+  }else details.push(element('p','','Тренировочный счёт не идёт в рекорд. Баланс и попытки не изменились.'));
   const again=()=>{
     const paid=run.paid&&wallet.data.attempts>0;
     hidePopup();startGame(game,paid);
