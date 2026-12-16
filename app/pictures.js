@@ -1,17 +1,50 @@
 'use strict';
 // Pixel icons, produce and character art. Also used in the map and the shop.
 const edge='#20183b', cream='#fff8e4', sun='#ffdb51', red='#ef3153';
+function echpochmakArt(){
+  const a=new Art(24,22);
+  const toast='#ae401a',crust='#ed791a',dough='#ffb52e',shine='#ffe680';
+  // Baked sides, with the upper left edge facing the light.
+  a.poly([0,16,9,2,11,1,13,1,15,3,23,16,23,19,21,21,2,21,0,19],edge);
+  a.poly([1,16,10,3,13,3,22,16,22,18,20,20,3,20,1,18],toast);
+  a.poly([1,16,10,3,12,2,14,4,22,16,20,18,15,19,6,19,2,18],crust);
+  a.poly([2,15,10,3,12,2,20,15,17,17,6,17,2,16],dough);
+  a.l(3,14,10,4,shine,2);a.r(6,16,11,1,shine);
+  a.r(6,10,2,1,cream);a.p(8,7,cream);a.p(17,12,crust,2);
+  a.r(4,17,5,1,dough);a.r(13,17,3,1,dough);
+  a.r(7,18,3,1,toast);a.r(16,18,3,1,toast);
+  // Three crimped seams meet around the opening for the filling.
+  a.r(11,3,3,7,toast);
+  for(let y=3;y<=8;y+=2){
+    a.r(10,y,3,2,crust);a.r(10,y,2,1,shine);a.p(12,y+1,dough);
+  }
+  for(const side of [-1,1]){
+    const x=side<0?10:13;
+    for(let i=0;i<4;i++){
+      const u=x+side*(2+i*2),y=12+i;
+      a.r(u-1,y,3,3,toast);a.r(u-1,y,2,2,crust);
+      a.r(u-1,y,2,1,shine);a.p(u-1,y+1,dough);
+    }
+  }
+  a.poly([8,13,11,8,12,8,15,13,14,15,9,15],'#692121');
+  a.p(11,10,'#ca5624',2);a.p(11,10,'#fb914b');
+  a.p(9,12,'#ffb32a',2);a.r(9,12,2,1,shine);
+  a.p(12,13,'#b64419',2);a.r(12,13,2,1,'#ff9850');
+  a.p(14,12,'#ffc450');a.r(9,16,5,1,cream);
+  return a;
+}
+function pastryPlate(pie){
+  const a=new Art(50,36);
+  a.e(25,27,24,8,edge);a.e(25,26,23,8,'#156897');
+  a.e(25,25,23,7,cream);a.e(25,25,21,6,'#32c6c0');a.e(25,25,19,5,'#b1e6f4');
+  for(let x=10;x<=40;x+=5)a.p(x,30-Math.floor((x-25)**2/100),cream);
+  a.e(25,26,16,3,'#4672a4');a.stamp(pie,25,29,1.35);
+  sparkle(a,8,12,3,sun);sparkle(a,41,7,2,cream);
+  return a;
+}
 function smallIcon(id){
   const a=new Art(24,22);
-  if(id==='gem'){
-    a.poly([1,8,6,2,17,2,22,8,12,20,11,20],edge);
-    a.poly([2,8,7,3,16,3,21,8,12,19,11,19],'#4482ff');
-    a.poly([2,8,7,3,16,3,21,8,12,10],'#42edff');
-    a.poly([3,8,8,8,11,17],'#22b1ff');
-    a.poly([8,8,15,8,12,18,11,18],'#51faff');
-    a.poly([8,8,11,3,12,3,15,8],'#cffefb');
-    a.r(3,8,18,1,'#a8feff');a.p(7,4,cream,3);a.r(4,6,3,1,cream);
-  }else if(id==='ticket'){
+  if(id==='ticket'){
     a.r(2,4,20,15,edge);a.r(1,5,22,13,edge);
     a.r(2,5,20,13,'#dc395d');a.r(3,5,18,11,'#ff7385');a.r(4,5,16,2,'#ffbd9d');
     for(let i=0;i<4;i++)a.r(15,5+i*4,1,2,cream);
@@ -170,6 +203,8 @@ function honeyArt(){
   return a;
 }
 const pics={van:playerSprite,cat:catArt(),basket:basketArt(),honey:honeyArt(),bag:bagArt(),orange:produce[1]};
+pics.echpochmak=echpochmakArt();
+pics.pastryPlate=pastryPlate(pics.echpochmak);
 function pic(id){return pics[id]??(pics[id]=smallIcon(id))}
 function icon(id){return copyArt(pic(id)).el}
 function copyArt(a){const b=new Art(a.w,a.h);b.put(a,0,0);return b}

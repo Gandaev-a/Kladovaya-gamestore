@@ -91,15 +91,15 @@ function finishGame(){
   const details=[hero(game.art),element('small','',game.name+' · '+pts+(game.id==='race'?' м':' очк.'))];
   if(!result)details.push(element('p','','В другой вкладке началась новая игра. Награда за этот раунд не начислена.'));
   else if(run.paid){
-    details.push(withCost('Заработано',result.earned));
-    if(result.bonus)details.push(withCost('Карта пройдена!',result.bonus));
+    details.push(withCost(result.earned?'+':'',result.earned));
+    if(result.bonus)details.push(withCost('За карту +',result.bonus));
   }else details.push(element('p','','Тренировочный счёт не идёт в рекорд. Баланс и попытки не изменились.'));
   const again=()=>{
     const paid=run.paid&&wallet.data.attempts>0;
     hidePopup();startGame(game,paid);
   };
   const button=run.paid&&wallet.data.attempts?'Ещё раз за 1 попытку':'Бесплатная тренировка';
-  details.push(element('small','','Баланс '+wallet.data.diamonds+' · Попытки '+wallet.data.attempts+'/5'),
+  details.push(element('small','','Баланс '+wallet.balance+' · Попытки '+wallet.data.attempts+'/5'),
     makeButton(button,again),makeButton(tab==='map'?'На карту':'К играм',returnHome,'secondary'));
   tone(523);tone(659,.12);tone(880,.24);
   popup(result?.record?'Новый рекорд!':'Результат',details,returnHome,again);

@@ -30,13 +30,14 @@ async function mobileFlow(browser){
     await page.touchscreen.tap(b.x+x/192*b.width,b.y+y/240*b.height);
   };
   assert.equal(await page.locator('.tile').count(),5);
-  await page.getByRole('button',{name:'Кристаллики, баланс 250'}).tap();
-  assert.equal(await page.locator('#modalName').textContent(),'Кристаллики');
-  assert.match(await page.locator('dialog p').textContent(),/250 тестовых кристалликов/);
+  await page.getByRole('button',{name:'Эчпочмаки, баланс 250'}).tap();
+  assert.equal(await page.locator('#modalName').textContent(),'Эчпочмаки');
+  assert.equal(await page.locator('#modalName + small').textContent(),'У вас 250 эчпочмаков');
+  assert.match(await page.locator('dialog p').textContent(),/до 50 эчпочмаков/);
   await tap('dialog .close');
-  assert.deepEqual(await page.evaluate(()=>[1,2,11,21,25].map(n=>crystalAmount(n))),
-    ['1 кристаллик','2 кристаллика','11 кристалликов','21 кристаллик','25 кристалликов']);
-  assert.equal(await page.evaluate(()=>crystalAmount(21,true)),'21 кристаллика');
+  assert.deepEqual(await page.evaluate(()=>[1,2,11,21,25].map(n=>currencyAmount(n))),
+    ['1 эчпочмак','2 эчпочмака','11 эчпочмаков','21 эчпочмак','25 эчпочмаков']);
+  assert.equal(await page.evaluate(()=>currencyAmount(21,true)),'21 эчпочмака');
   // A first practice run must not create a record in the picker.
   const picker=page.getByRole('button',{name:'Сборщик',exact:true});
   async function pickProduct(){
@@ -48,6 +49,7 @@ async function mobileFlow(browser){
   await page.waitForFunction(()=>points()===1);
   await tap('#pause');await tap('dialog .secondary');
   assert.equal(await page.locator('#modalName').textContent(),'Результат');
+  assert.equal(await page.locator('dialog .gains').count(),0);
   assert.equal((await val()).best.pick,undefined);
   await tap('dialog .secondary');
   await page.reload();
@@ -58,7 +60,7 @@ async function mobileFlow(browser){
   assert.equal((await val()).muted,true);
   await tap('[data-tab=map]');
   await tap('#mapInfo');
-  assert.match(await page.locator('dialog p').textContent(),/50 кристалликов/);
+  assert.match(await page.locator('dialog p').textContent(),/50 эчпочмаков/);
   await tap('dialog .primary');
   assert.equal(await page.locator('.pin').count(),5);
   for(const [index,id] of ['catch','pick','cat','honey','race'].entries()){
@@ -88,6 +90,8 @@ async function mobileFlow(browser){
     await page.waitForFunction(t=>current.t>t,before);
     await tap('#pause');await tap('dialog .secondary');
     await page.waitForFunction(()=>current.ended);
+    assert.match(await page.locator('dialog .gains').first().textContent(),/^\+\d+ эчпочмак(а|ов)?$/);
+    if(id==='race')assert.equal(await page.locator('dialog .gains').last().textContent(),'За карту +50 эчпочмаков');
     await tap('dialog .secondary');
     assert.equal(await page.locator('.pin.done').count(),index+1);
     console.log(id,'scored, paused and finished');
@@ -108,15 +112,20 @@ async function mobileFlow(browser){
   assert.equal((await val()).diamonds,done.diamonds);
   assert.equal((await val()).best.pick,1);
   await tap('[data-tab=store]');
+  assert.equal(await page.locator('.reward .cost').first().textContent(),'100 эчпочмаков');
   const reward=i=>page.locator('.reward').nth(i).tap();
-  await reward(3);assert.match(await page.locator('dialog p').textContent(),/Не хватает \d+ кристаллик(а|ов)\./);
+  await reward(3);assert.match(await page.locator('dialog p').textContent(),/Не хватает \d+ эчпочмак(а|ов)\./);
   await tap('dialog .secondary');
-  await reward(0);assert.match(await page.locator('dialog p').textContent(),/Останется \d+ кристаллик(а|ов)?\./);
+  await reward(0);assert.match(await page.locator('dialog p').textContent(),/Останется \d+ эчпочмак(а|ов)?\./);
   await tap('dialog .secondary');
   assert.equal((await val()).diamonds,done.diamonds);
   await reward(0);await tap('dialog .primary');await tap('dialog .primary');
   assert.equal((await val()).diamonds,done.diamonds-100);
   await page.reload();
+  assert.equal(await page.locator('#money b').textContent(),String(done.diamonds-100));
+  await tap('#money');
+  assert.ok((await page.locator('#modalName + small').textContent()).startsWith('У вас '+(done.diamonds-100)+' эчпочмак'));
+  await tap('dialog .close');
   assert.equal(await picker.locator('.record').textContent(),'1');
   await tap('[data-tab=store]');await tap('#owned');
   assert.equal((await val()).gifts.length,1);assert.equal((await val()).attempts,0);

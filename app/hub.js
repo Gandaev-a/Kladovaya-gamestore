@@ -13,9 +13,17 @@ function makeButton(text,action,cls='primary'){
   const b=element('button',cls,text);b.onclick=action;return b;
 }
 function addPic(node,name){node.append(icon(name));return node}
-function withCost(text,amount,cls='gains'){
-  const row=element('div',cls,text);
-  if(amount!==null)row.append(icon('gem'),String(amount));
+const amountForms=new Intl.PluralRules('ru');
+function currencyAmount(count,genitive=false){
+  const form=amountForms.select(count);
+  if(genitive)return count+(form==='one'?' эчпочмака':' эчпочмаков');
+  return count+(form==='one'?' эчпочмак':form==='few'?' эчпочмака':' эчпочмаков');
+}
+function withCost(prefix,amount,cls='gains'){
+  const row=element('div',cls);
+  const pie=icon('echpochmak');
+  pie.setAttribute('aria-hidden','true');
+  row.append(pie,prefix+currencyAmount(amount));
   return row;
 }
 function hero(name){
@@ -41,9 +49,9 @@ $('dialog').addEventListener('cancel',e=>{e.preventDefault();modalClose?.()});
 $('dialog').onclick=e=>{if(e.target===$('dialog'))modalClose?.()};
 function meters(){
   wallet.reload();
-  const {attempts,diamonds,muted}=wallet.data;
-  $('money').querySelector('b').textContent=diamonds;
-  $('money').setAttribute('aria-label','Кристаллики, баланс '+diamonds);
+  const {attempts,muted}=wallet.data;
+  $('money').querySelector('b').textContent=wallet.balance;
+  $('money').setAttribute('aria-label','Эчпочмаки, баланс '+wallet.balance);
   $('plays').querySelector('b').textContent=attempts+'/'+dailyPlays;
   $('plays').setAttribute('aria-label','Призовых попыток осталось '+attempts);
   for(const btn of allSounds){
@@ -51,10 +59,11 @@ function meters(){
   }
 }
 function info(currency){
-  const title=currency?'Кристаллики':'Призовые попытки';
+  const title=currency?'Эчпочмаки':'Призовые попытки';
   const go=()=>{hidePopup();if(currency)navigate('store')};
-  popup(title,[hero(currency?'gem':'ticket'),
-    element('p','',currency?'На старте у вас 250 тестовых кристалликов. За призовую игру можно получить до 50. Первое прохождение всей карты даёт ещё 50.':'Каждый день в 00:00 по Казани доступно пять попыток. Одна списывается при старте призовой игры. Тренироваться можно без ограничений.'),
+  popup(title,[hero(currency?'pastryPlate':'ticket'),
+    ...(currency?[element('small','','У вас '+currencyAmount(wallet.balance))]:[]),
+    element('p','',currency?'За призовую игру можно заработать до 50 эчпочмаков. Первый полный маршрут по Казани даёт ещё 50. Обменивайте их на подарки и промокоды в магазине.':'Каждый день в 00:00 по Казани доступно пять попыток. Одна списывается при старте призовой игры. Тренироваться можно без ограничений.'),
     element('small','','Баланс, рекорды и подарки хранятся в этом браузере.'),
     makeButton(currency?'В магазин':'Понятно',go)],hidePopup,go);
 }
@@ -69,7 +78,7 @@ function choose(game){
   if(!have)training.className='primary';
   const details=element('small','',game.place+(best?' · Рекорд '+best+(game.id==='race'?' м':''):''));
   popup(game.name,[hero(game.art),details,element('p','',game.rules),
-    withCost('За игру до',50),...buttons],hidePopup,()=>begin(have));
+    withCost('До ',50),...buttons],hidePopup,()=>begin(have));
 }
 function catalog(){
   $('cards').replaceChildren();
@@ -92,16 +101,10 @@ function catalog(){
     tile.append(art,caption);$('cards').append(tile);
   }
 }
-const crystalForms=new Intl.PluralRules('ru');
-function crystalAmount(count,genitive=false){
-  const form=crystalForms.select(count);
-  if(genitive)return count+(form==='one'?' кристаллика':' кристалликов');
-  return count+(form==='one'?' кристаллик':form==='few'?' кристаллика':' кристалликов');
-}
 function buy(index){
   meters();
   const item=prizes[index];
-  const missing=item.cost-wallet.data.diamonds;
+  const missing=item.cost-wallet.balance;
   const confirm=()=>{
     const gift=wallet.buy(index);
     meters();shop();
@@ -109,8 +112,8 @@ function buy(index){
   };
   const cancel=()=>{hidePopup();navigate('home')};
   const action=missing>0?cancel:confirm;
-  popup(item.name,[hero(item.art),withCost('Цена',item.cost),
-    element('p','',missing>0?'Не хватает '+crystalAmount(missing,true)+'. Пополните баланс в призовой игре.':'Останется '+crystalAmount(-missing)+'. Подарок появится в разделе «Мои награды».'),
+  popup(item.name,[hero(item.art),withCost('Цена — ',item.cost),
+    element('p','',missing>0?'Не хватает '+currencyAmount(missing,true)+'. Пополните баланс в призовой игре.':'Останется '+currencyAmount(-missing)+'. Подарок появится в разделе «Мои награды».'),
     element('small','','Это тестовый обмен. Реальные скидки и призы не выдаются.'),
     makeButton(missing>0?'К играм':'Подтвердить обмен',action),makeButton('Отмена',hidePopup,'secondary')],hidePopup,action);
 }
@@ -133,8 +136,8 @@ function shop(){
     const box=makeButton('',()=>showOwned?giftInfo(value):buy(i),'reward');
     const caption=element('div','',item.name);
     caption.append(showOwned?element('span','badge',value.code):withCost('',item.cost,'cost'));
-    if(!showOwned&&item.cost>wallet.data.diamonds)
-      caption.append(element('span','badge','Не хватает '+(item.cost-wallet.data.diamonds)));
+    if(!showOwned&&item.cost>wallet.balance)
+      caption.append(element('span','badge','Не хватает '+(item.cost-wallet.balance)));
     box.append(addPic(element('span','prizePic'),item.art),caption);
     slot.append(box);
   });
@@ -178,8 +181,10 @@ function landscape(){
 }
 function drawMap(){
   const completed=wallet.data.visits;
-  $('mapInfo').replaceChildren(element('strong','',completed.length+'/5'),completed.length===5?'Бонус получен':'Бонус за маршрут',icon('gem'),'+50');
-  $('mapInfo').onclick=()=>popup('Зимний маршрут',[hero('map'),element('p','','Наберите хотя бы одно очко в призовом режиме каждой игры. За первый полный маршрут даём 50 кристалликов. Все точки доступны сразу.'),makeButton('Понятно',hidePopup)]);
+  const label=completed.length===games.length?'Бонус получен':'Бонус за маршрут';
+  $('mapInfo').replaceChildren(element('strong','',completed.length+'/'+games.length),label,icon('echpochmak'),'+'+mapBonus);
+  $('mapInfo').setAttribute('aria-label','Пройдено '+completed.length+' из '+games.length+'. '+label+' — '+currencyAmount(mapBonus));
+  $('mapInfo').onclick=()=>popup('Зимний маршрут',[hero('map'),element('p','','Наберите хотя бы одно очко в призовом режиме каждой игры. За первый полный маршрут даём '+currencyAmount(mapBonus)+'. Все точки доступны сразу.'),makeButton('Понятно',hidePopup)]);
   const el=$('map'),w=Math.max(172,round(el.clientWidth/2)),h=round(el.clientHeight/2);
   const a=new Art(w,h,$('town')),rand=randomSource(71),wide=w>h*1.25;
   a.r(0,0,w,h,a.grad(0,h,'#e4f2ff','#98b6f7','#8296ee'));

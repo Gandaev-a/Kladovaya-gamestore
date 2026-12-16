@@ -3,7 +3,6 @@
   --night:#0c1031;
   --glass:#171d49;
   --muted:#c0ccf9;
-  --sky:#8ce4ff;
   --warm:#ffca53;
   --rim:3px solid var(--night);
   --safe:max(14px,env(safe-area-inset-bottom));
@@ -55,7 +54,7 @@ main{width:min(92%,1290px);margin:0 auto}
 .caption{padding:14px 14px 16px;display:grid;grid-template-columns:1fr auto;align-items:center;width:100%;gap:8px;flex:1}
 .caption strong{grid-column:span 2;font-size:clamp(.94rem,1.3vw,1.25rem);font-weight:850;line-height:1.1;letter-spacing:-.03em}
 .record,.cost,.badge,.gains{display:flex;gap:6px;align-items:center;font-weight:800;font-size:.94rem;color:var(--muted)}
-.record canvas,.cost canvas,.gains canvas{width:22px}
+.record canvas{width:22px}
 .play,.primary,nav .selected,#tabs .selected{
   background:linear-gradient(#ffce70 0 8%,#ff8730 8% 50%,#f56421 50% 91%,#bf3818 91%);
   box-shadow:0 3px #8e2e20,0 0 0 2px #101136;text-shadow:0 2px #aa3422;color:white;
@@ -75,7 +74,7 @@ section:not(#homePage)>h1{text-align:center;margin:3.6vh 0 2vh;font-size:clamp(1
 #mapPage,#storePage{text-align:center}
 #mapInfo{margin:0 auto 15px;padding:10px 14px;font-size:.95rem;width:fit-content;gap:8px}
 #mapInfo strong{color:var(--warm);white-space:nowrap}
-#mapInfo canvas{width:20px}
+#mapInfo canvas,.cost canvas,.gains canvas{width:24px}
 #map{margin:auto;position:relative;max-width:980px;height:clamp(425px,58vh,720px);border:4px solid #111334;border-radius:18px;overflow:hidden;box-shadow:0 5px #0a0a2e}
 #town,#places{position:absolute;inset:0;width:100%;height:100%}
 .pin{position:absolute;display:flex;flex-direction:column;align-items:center;font-weight:800;gap:2px;white-space:nowrap;translate:-50% -50%;text-shadow:0 2px #111132}
@@ -87,11 +86,11 @@ section:not(#homePage)>h1{text-align:center;margin:3.6vh 0 2vh;font-size:clamp(1
 #tabs{height:55px;max-width:398px;padding:7px;margin:0 auto}
 #tabs button{font-size:.96rem}
 .notice{color:#fff;text-shadow:0 2px 3px #101031,0 0 4px #101031;margin:16px auto 22px;max-width:520px;font-size:.94rem}
-#shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,248px),1fr));max-width:1000px;gap:18px;margin:auto}
+#shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,274px),1fr));max-width:1000px;gap:18px;margin:auto}
 .reward{padding:16px;display:grid;grid-template-columns:68px 1fr;align-items:center;gap:14px;font-size:1.08rem}
 .prizePic{display:grid;place-items:center;min-height:72px}
 .prizePic canvas{width:68px;max-height:68px;object-fit:contain}
-.reward .cost{margin-top:7px;color:var(--sky)}
+.reward .cost{margin-top:7px;color:#ffe193;font-size:.88rem}
 .badge{font-size:.84rem;margin-top:8px;color:var(--warm)}
 .empty{border:var(--rim);padding:38px;background:#1a2149;border-radius:14px}
 dialog{
@@ -113,6 +112,7 @@ dialog::backdrop{background:#050820bc;backdrop-filter:blur(3px)}
 .secondary{font-size:.97rem}
 .primary:disabled{box-shadow:none;background:#555574;text-shadow:none}
 .gains{color:#8bf5ff;font-size:1.15rem;gap:6px;justify-content:center}
+div.gains{color:#ffe193;font-size:clamp(.94rem,4.6vw,1.15rem)}
 #session{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;gap:min(2.2vh,18px);padding:var(--top) 0 var(--safe)}
 #status{display:flex;gap:10px;justify-content:space-between;width:min(94vw,480px);padding:6px 9px;position:relative;z-index:1;flex-shrink:0}
 #status .square{width:39px;height:39px;box-shadow:inset 0 0 0 1px #435899}
@@ -142,6 +142,7 @@ dialog::backdrop{background:#050820bc;backdrop-filter:blur(3px)}
   .counter,.square{height:39px;border-width:2px;border-radius:9px;gap:5px}
   .counter{padding:0 9px;font-size:.94rem}
   .counter canvas,.square canvas{width:22px}
+  #money canvas{width:24px}
   .square{width:39px}
   #gameTitle{width:min(88vw,382px);margin:clamp(14px,3.8vh,44px) auto clamp(37px,7vh,65px)}
   #cards{grid-template-columns:1fr 1fr;gap:13px 10px;max-width:465px}

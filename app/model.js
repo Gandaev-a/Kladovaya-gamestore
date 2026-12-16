@@ -39,6 +39,8 @@ class Wallet {
     this.key='kladovaya.arcade.v1';
     this.reload();
   }
+  // Keep the original storage key so existing players retain their full balance.
+  get balance(){return this.data.diamonds}
   reload(){
     let data;
     try{data=JSON.parse(this.store.getItem(this.key))}catch{}
