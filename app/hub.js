@@ -43,7 +43,7 @@ function meters(){
   wallet.reload();
   const {attempts,diamonds,muted}=wallet.data;
   $('money').querySelector('b').textContent=diamonds;
-  $('money').setAttribute('aria-label','Ромбики, баланс '+diamonds);
+  $('money').setAttribute('aria-label','Кристаллики, баланс '+diamonds);
   $('plays').querySelector('b').textContent=attempts+'/'+dailyPlays;
   $('plays').setAttribute('aria-label','Призовых попыток осталось '+attempts);
   for(const btn of allSounds){
@@ -51,10 +51,10 @@ function meters(){
   }
 }
 function info(currency){
-  const title=currency?'Ромбики':'Призовые попытки';
+  const title=currency?'Кристаллики':'Призовые попытки';
   const go=()=>{hidePopup();if(currency)navigate('store')};
   popup(title,[hero(currency?'gem':'ticket'),
-    element('p','',currency?'На старте у вас 250 тестовых ромбиков. За призовую игру можно получить до 50. Первое прохождение всей карты даёт ещё 50.':'Каждый день в 00:00 по Казани доступно пять попыток. Одна списывается при старте призовой игры. Тренироваться можно без ограничений.'),
+    element('p','',currency?'На старте у вас 250 тестовых кристалликов. За призовую игру можно получить до 50. Первое прохождение всей карты даёт ещё 50.':'Каждый день в 00:00 по Казани доступно пять попыток. Одна списывается при старте призовой игры. Тренироваться можно без ограничений.'),
     element('small','','Баланс, рекорды и подарки хранятся в этом браузере.'),
     makeButton(currency?'В магазин':'Понятно',go)],hidePopup,go);
 }
@@ -92,6 +92,12 @@ function catalog(){
     tile.append(art,caption);$('cards').append(tile);
   }
 }
+const crystalForms=new Intl.PluralRules('ru');
+function crystalAmount(count,genitive=false){
+  const form=crystalForms.select(count);
+  if(genitive)return count+(form==='one'?' кристаллика':' кристалликов');
+  return count+(form==='one'?' кристаллик':form==='few'?' кристаллика':' кристалликов');
+}
 function buy(index){
   meters();
   const item=prizes[index];
@@ -104,7 +110,7 @@ function buy(index){
   const cancel=()=>{hidePopup();navigate('home')};
   const action=missing>0?cancel:confirm;
   popup(item.name,[hero(item.art),withCost('Цена',item.cost),
-    element('p','',missing>0?'Не хватает '+missing+' ромбиков. Заработайте их в призовой игре.':'Останется '+(wallet.data.diamonds-item.cost)+' ромбиков. Подарок появится в разделе «Мои награды».'),
+    element('p','',missing>0?'Не хватает '+crystalAmount(missing,true)+'. Пополните баланс в призовой игре.':'Останется '+crystalAmount(-missing)+'. Подарок появится в разделе «Мои награды».'),
     element('small','','Это тестовый обмен. Реальные скидки и призы не выдаются.'),
     makeButton(missing>0?'К играм':'Подтвердить обмен',action),makeButton('Отмена',hidePopup,'secondary')],hidePopup,action);
 }
@@ -173,7 +179,7 @@ function landscape(){
 function drawMap(){
   const completed=wallet.data.visits;
   $('mapInfo').replaceChildren(element('strong','',completed.length+'/5'),completed.length===5?'Бонус получен':'Бонус за маршрут',icon('gem'),'+50');
-  $('mapInfo').onclick=()=>popup('Зимний маршрут',[hero('map'),element('p','','Наберите хотя бы одно очко в призовом режиме каждой игры. За первый полный маршрут даём 50 ромбиков. Все точки доступны сразу.'),makeButton('Понятно',hidePopup)]);
+  $('mapInfo').onclick=()=>popup('Зимний маршрут',[hero('map'),element('p','','Наберите хотя бы одно очко в призовом режиме каждой игры. За первый полный маршрут даём 50 кристалликов. Все точки доступны сразу.'),makeButton('Понятно',hidePopup)]);
   const el=$('map'),w=Math.max(172,round(el.clientWidth/2)),h=round(el.clientHeight/2);
   const a=new Art(w,h,$('town')),rand=randomSource(71),wide=w>h*1.25;
   a.r(0,0,w,h,a.grad(0,h,'#e4f2ff','#98b6f7','#8296ee'));

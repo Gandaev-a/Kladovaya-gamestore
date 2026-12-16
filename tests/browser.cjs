@@ -30,6 +30,13 @@ async function mobileFlow(browser){
     await page.touchscreen.tap(b.x+x/192*b.width,b.y+y/240*b.height);
   };
   assert.equal(await page.locator('.tile').count(),5);
+  await page.getByRole('button',{name:'Кристаллики, баланс 250'}).tap();
+  assert.equal(await page.locator('#modalName').textContent(),'Кристаллики');
+  assert.match(await page.locator('dialog p').textContent(),/250 тестовых кристалликов/);
+  await tap('dialog .close');
+  assert.deepEqual(await page.evaluate(()=>[1,2,11,21,25].map(n=>crystalAmount(n))),
+    ['1 кристаллик','2 кристаллика','11 кристалликов','21 кристаллик','25 кристалликов']);
+  assert.equal(await page.evaluate(()=>crystalAmount(21,true)),'21 кристаллика');
   // A first practice run must not create a record in the picker.
   const picker=page.getByRole('button',{name:'Сборщик',exact:true});
   async function pickProduct(){
@@ -50,6 +57,9 @@ async function mobileFlow(browser){
   await tap('header .sound');
   assert.equal((await val()).muted,true);
   await tap('[data-tab=map]');
+  await tap('#mapInfo');
+  assert.match(await page.locator('dialog p').textContent(),/50 кристалликов/);
+  await tap('dialog .primary');
   assert.equal(await page.locator('.pin').count(),5);
   for(const [index,id] of ['catch','pick','cat','honey','race'].entries()){
     await page.locator('.pin').nth(index).tap();
@@ -99,9 +109,10 @@ async function mobileFlow(browser){
   assert.equal((await val()).best.pick,1);
   await tap('[data-tab=store]');
   const reward=i=>page.locator('.reward').nth(i).tap();
-  await reward(3);assert.ok((await page.locator('dialog').textContent()).includes('Не хватает'));
+  await reward(3);assert.match(await page.locator('dialog p').textContent(),/Не хватает \d+ кристаллик(а|ов)\./);
   await tap('dialog .secondary');
-  await reward(0);await tap('dialog .secondary');
+  await reward(0);assert.match(await page.locator('dialog p').textContent(),/Останется \d+ кристаллик(а|ов)?\./);
+  await tap('dialog .secondary');
   assert.equal((await val()).diamonds,done.diamonds);
   await reward(0);await tap('dialog .primary');await tap('dialog .primary');
   assert.equal((await val()).diamonds,done.diamonds-100);
