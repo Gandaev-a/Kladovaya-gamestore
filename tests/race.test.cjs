@@ -27,6 +27,26 @@ test('Starts with three lives, moves laterally, accelerates and pauses',()=>{
   assert.equal(g.target,-1);assert.equal(g.distance,before);
 });
 
+test('Roadside boards alternate every 300 m, pause with distance and reset on restart',()=>{
+  const g=fresh();
+  for(let n=1;n<=10;n++){
+    g.distance=n*300-.01;
+    assert.equal(g.billboard,null);
+    g.distance=n*300;
+    assert.equal(g.billboard.side,n%2?1:-1);
+    assert.equal(g.billboard.progress,0);
+    g.distance+=45;
+    g.mode='pause';ticks(g,120);
+    assert.equal(g.billboard.progress,.5);
+    g.mode='play';g.distance+=45;
+    assert.equal(g.billboard,null);
+  }
+  g.distance=3300;
+  assert.ok(g.billboard);
+  g.start();
+  assert.equal(g.billboard,null);
+});
+
 test('Single impact slows down, shields against a second hit and ends after three losses',()=>{
   let g=fresh();g.objects=[];g.next=Infinity;
   for(let life=2;life>=0;life--){

@@ -17,6 +17,8 @@ async function open(browser,mobile,standalone){
   });
   await page.goto('http://localhost/'+(standalone?'arcade.html':'index.html'));
   await page.waitForSelector('.tile');
+  assert.equal(await page.title(),'Кладовая игр');
+  assert.equal(await page.getByRole('heading',{name:'Кладовая игр'}).count(),1);
   return {page,errors};
 }
 async function mobileFlow(browser){

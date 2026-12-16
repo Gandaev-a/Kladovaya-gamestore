@@ -6,8 +6,8 @@ const vm=require('node:vm');
 
 const source=['art','race','rounds','model'].map(name=>
   fs.readFileSync(path.join(__dirname,'../app/'+name+'.js'),'utf8')).join('\n');
-const {Wallet,games,kazanDay,CatchRound,PickerRound,CatRound,HoneyRound,randomSource}=vm.runInNewContext(
-  source+'\n({Wallet,games,kazanDay,CatchRound,PickerRound,CatRound,HoneyRound,randomSource})');
+const {Wallet,games,kazanDay,CatchRound,PickerRound,CatRound,HoneyRound,randomSource,adProduct}=vm.runInNewContext(
+  source+'\n({Wallet,games,kazanDay,CatchRound,PickerRound,CatRound,HoneyRound,randomSource,adProduct})');
 function memory(){
   let stored=null;
   return {getItem:()=>stored,setItem:(key,value)=>stored=value};
@@ -113,6 +113,29 @@ test('Catch all four chutes, skip spoiled fruit, score a golden fruit, lose thre
   assert.equal(s.score,7);assert.equal(s.lives,3);
   feed(3,9);feed(0,0);feed(1,0);
   assert.equal(s.mode,'over');
+});
+
+test('Packs are ordinary products, with a clear chute and a matching shelf slot',()=>{
+  const c=new CatchRound(()=>.4);
+  c.update(.33);
+  assert.equal(c.items[0].fruit,adProduct);
+  c.choose(c.items[0].lane);
+  while(c.items.length===1)c.update(.02);
+  assert.notEqual(c.items[0].lane,c.items[1].lane);
+  while(!c.score&&c.mode==='play')c.update(.02);
+  assert.equal(c.score,1);
+  assert.equal(c.lives,3);
+  const p=new PickerRound(randomSource(7));
+  assert.equal(p.order[0].fruit,adProduct);
+  p.choose(p.grid.indexOf(adProduct));
+  assert.equal(p.score,1);
+  assert.equal(p.order[0].qty,1);
+  for(let i=0;i<30;i++){
+    assert.equal(new Set(p.grid).size,9);
+    assert.ok(p.grid.includes(adProduct));
+    assert.ok(p.order.every(item=>p.grid.includes(item.fruit)));
+    for(const item of p.order)while(item.qty)p.choose(p.grid.indexOf(item.fruit));
+  }
 });
 
 test('Picker consumes quantities, completes orders, and charges for a timeout or wrong product',()=>{

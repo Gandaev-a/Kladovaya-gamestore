@@ -27,7 +27,7 @@ function label(text,color='#fff',bold=0){
   letters(a,text,0,0,color,2,bold);
   return a;
 }
-// A separate, heavy arcade display alphabet for the two-line title.
+// A separate, heavy arcade display alphabet for the title.
 const display={
   'С':[62,127,99,96,96,96,99,127,62],
   'Н':[99,99,99,127,127,99,99,99,99],
@@ -52,9 +52,8 @@ const display={
   'Ё':[54,0,127,96,126,96,96,127,127],
   ' ':Array(9).fill(0)
 };
-function word(a,text,top,hot){
+function word(a,text,left,top,hot){
   const cells=[];
-  const left=(a.w-text.length*18+4)/2;
   for(let k=0;k<text.length;k++){
     display[text[k]].forEach((bits,y)=>{
       for(let x=0;x<7;x++)if(bits&(64>>x))cells.push([left+k*18+x*2,top+y*2]);
@@ -84,9 +83,10 @@ function word(a,text,top,hot){
   }
 }
 function titleArt(){
-  const a=new Art(170,32);
-  word(a,'ИГРОТЕКА',5,false);
-  sparkle(a,6,12,4,'#ffec67');sparkle(a,163,18,4,'#ffec67');
-  for(const [x,y] of [[22,6],[70,16],[139,6]])sparkle(a,x,y,2,'#ffffff');
+  const a=new Art(230,32);
+  word(a,'КЛАДОВАЯ',15,5,false);
+  word(a,'ИГР',165,5,true);
+  sparkle(a,6,12,4,'#ffec67');sparkle(a,223,18,4,'#ffec67');
+  for(const [x,y] of [[18,6],[88,15],[147,6],[187,8]])sparkle(a,x,y,2,'#ffffff');
   return a;
 }

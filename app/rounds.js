@@ -1,6 +1,7 @@
 'use strict';
 // Positions in all four playfields are measured in a 192 × 240 coordinate space.
 const fieldWidth=192,fieldHeight=240;
+const adProduct=11; // Ordinary item for scoring. 9 and 10 are spoiled and golden fruit.
 class Round {
   constructor(random=Math.random){
     this.random=random;
@@ -25,16 +26,24 @@ class Round {
 class CatchRound extends Round {
   constructor(random){
     super(random);this.limit=50;
-    this.chute=0;this.items=[];this.wait=.32;this.count=0;
+    this.chute=0;this.items=[];this.wait=.32;this.count=0;this.regularCount=0;
   }
   choose(index){this.chute=index}
   press(x,y){this.choose((y<120?0:2)+(x<96?0:1))}
   tick(dt){
     this.wait-=dt;
     if(this.wait<=0){
-      const lane=this.count?Math.floor(this.random()*4):1;
+      let lane=this.count?Math.floor(this.random()*4):1;
       const chance=this.random();
-      const fruit=this.count>=4&&chance<.14?9:this.count&&chance>.86?10:Math.floor(this.random()*9);
+      let fruit;
+      if(this.count>=4&&chance<.14)fruit=9;
+      else if(this.count&&chance>.86)fruit=10;
+      else{
+        fruit=this.regularCount%6===0?adProduct:Math.floor(this.random()*9);
+        this.regularCount++;
+      }
+      // The upright pack is twice as wide as fruit. Keep its chute clear.
+      if(this.items.some(i=>i.lane===lane&&(fruit===adProduct||i.fruit===adProduct)))lane=(lane+2)%4;
       this.items.push({lane,fruit,p:0});
       this.wait=Math.max(.56,1.52-this.elapsed*.022);
       this.count++;
@@ -69,9 +78,11 @@ class PickerRound extends Round {
       [this.grid[i],this.grid[k]]=[this.grid[k],this.grid[i]];
     }
     this.order=[];
+    this.grid[Math.floor(this.random()*this.grid.length)]=adProduct;
     const pool=this.grid.slice();
     for(let i=0;i<3;i++){
-      const index=Math.floor(this.random()*pool.length);
+      // Introduce the pack in the first order, then let it appear like any other item.
+      const index=!this.orders&&!i?pool.indexOf(adProduct):Math.floor(this.random()*pool.length);
       this.order.push({fruit:pool.splice(index,1)[0],qty:1+(i===0?1:0)+(this.orders>1?1:0)});
     }
   }

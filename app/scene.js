@@ -157,6 +157,8 @@ function drawFrame(game,t,snowTime){
     a.put(v.sky,0,0);a.put(v.snow,0,H);
     if(w<=370)moon(a,round(w*.31),round(H*.37));
     highway(a,v,phase);streetObjects(a,v,phase,t);
+    const board=game.billboard;
+    if(board)drawBillboard(a,v,board);
     for(let i=game.objects.length-1;i>=0;i--){
       const o=game.objects[i],p=1/(1/.724+o.d/trackDepth);
       const entrance=clamp((170-o.at+game.distance)/13,0,1);

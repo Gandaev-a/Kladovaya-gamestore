@@ -30,6 +30,7 @@ function room(id){
     for(let i=0;i<235;i+=12){
       a.r(0,i,4,5,'#91e6f4');a.r(188,i,4,5,'#91e6f4');
     }
+    honeySign(a);
     return a;
   }
   if(id==='catch'){
@@ -117,6 +118,12 @@ function drawCatch(a,s){
   a.stamp(pics.basket,cx,cy+13,.53);
   for(const item of s.items){
     const y=item.lane>=2?175:86,sign=item.lane%2?-1:1;
+    if(item.fruit===adProduct){
+      // Slide the wrapper upright so its label stays readable on all four chutes.
+      const x=96-sign*(71-33*item.p);
+      a.stamp(adPack,x,y-15+item.p*16);
+      continue;
+    }
     const x=(sign>0?1:191)+sign*item.p*57;
     const py=y-29+item.p*30;
     a.c.save();a.c.translate(round(x),round(py-10));a.c.rotate(item.p*sign*3.5);
@@ -129,12 +136,17 @@ function drawPicker(a,s){
   for(let i=0;i<3;i++){
     const item=s.order[i],x=10+i*59;
     if(i)a.r(x-3,12,1,28,'#bf8571');
-    a.stamp(produce[item.fruit],x+13,39,1.05);
+    if(item.fruit===adProduct)a.stamp(adIcon,x+13,37);
+    else a.stamp(produce[item.fruit],x+13,39,1.05);
     if(item.qty)letters(a,String(item.qty),x+34,17,edge,2,1);
     else{a.l(x+29,23,x+35,29,'#14855c',3);a.l(x+35,29,x+46,15,'#14855c',3)}
   }
   a.r(10,44,172,5,'#e2b696');a.r(10,44,s.orderTime*17.2,5,s.orderTime<3?red:'#19b97c');
-  s.grid.forEach((value,i)=>a.stamp(produce[value],36+i%3*60,107+Math.floor(i/3)*57,1.45));
+  s.grid.forEach((value,i)=>{
+    const x=36+i%3*60,y=107+Math.floor(i/3)*57;
+    if(value===adProduct)a.stamp(adPack,x,y);
+    else a.stamp(produce[value],x,y,1.45);
+  });
 }
 function drawCats(a,s){
   letters(a,'СЕРИЯ '+s.combo,75,18,sun);
@@ -147,11 +159,12 @@ function drawCats(a,s){
       a.stamp(pics.cat,x,y+36+round(28*(1-pop)),.69);
       a.c.restore();
     }
+    if(i===4)crateLabel(a,x,y+35);
   }
   for(let j=0;j<4;j++)sparkle(a,14+j*54,228,2,lit);
 }
 function drawHoney(a,s){
-  letters(a,'УРОВЕНЬ '+s.level,68,14,lit);
+  letters(a,'УРОВЕНЬ '+s.level,14,12,lit);
   for(const b of s.bricks){
     const {x,y}=b;
     a.r(x,y,24,11,'#732b1b');a.r(x+1,y+1,22,9,b.row%2?'#ff8b18':'#fdb315');

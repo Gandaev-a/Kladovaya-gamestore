@@ -44,6 +44,11 @@ class Race {
     if(this.mode!=='play')return;
     this.target=clamp(this.target+dir,-1,1);
   }
+  get billboard(){
+    const marker=Math.floor(this.distance/300),past=this.distance%300;
+    if(!marker||past>=90)return null;
+    return {side:marker%2?1:-1,progress:past/90};
+  }
   update(dt){
     if(this.mode!=='play'&&this.mode!=='crash')return;
     this.hit=Math.max(0,this.hit-dt);
